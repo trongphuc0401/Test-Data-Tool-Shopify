@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify Product Data Tester</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --shopify-green: #95BF47;
+            --shopify-dark-green: #5E8E3E;
+            --shopify-teal: #008060;
+            --shopify-dark-teal: #004C3F;
+            --shopify-blue: #2C6ECB;
+            --shopify-red: #D72C0D;
+            --shopify-yellow: #FFC453;
+            --shopify-bg: #F6F6F7;
+            --shopify-surface: #FFFFFF;
+            --shopify-border: #E1E3E5;
+            --shopify-text: #202223;
+            --shopify-text-subdued: #6D7175;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--shopify-bg);
+            min-height: 100vh;
+            color: var(--shopify-text);
+            line-height: 1.6;
+        }
+
+        .app-header {
+            background: var(--shopify-teal);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-header .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .app-logo {
+            font-size: 32px;
+        }
+
+        .app-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .app-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: var(--shopify-surface);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--shopify-border);
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--shopify-text);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success {
+            background: #D1F7C4;
+            color: #007F5F;
+        }
+
+        .badge-error {
+            background: #FFE0DC;
+            color: var(--shopify-red);
+        }
+
+        .badge-warning {
+            background: #FFF4D3;
+            color: #916A00;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .file-upload-box {
+            border: 2px dashed var(--shopify-border);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.3s;
+            background: #FAFBFB;
+        }
+
+        .file-upload-box:hover {
+            border-color: var(--shopify-teal);
+            background: #F6F6F7;
+        }
+
+        .file-upload-box.active {
+            border-color: var(--shopify-green);
+            background: #F4F8F1;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            color: var(--shopify-text-subdued);
+        }
+
+        .file-upload-box h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--shopify-text);
+        }
+
+        .file-upload-box p {
+            color: var(--shopify-text-subdued);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--shopify-teal);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--shopify-dark-teal);
+            box-shadow: 0 2px 8px rgba(0, 128, 96, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: #B5B5BD;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: var(--shopify-green);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: var(--shopify-dark-green);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: white;
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--shopify-text);
+            border: 1px solid var(--shopify-border);
+        }
+
+        .file-name.loaded {
+            border-color: var(--shopify-green);
+            background: #F4F8F1;
+            color: var(--shopify-dark-green);
+        }
+
+        .analyze-section {
+            text-align: center;
+            padding: 24px;
+        }
+
+        .analyze-btn {
+            padding: 16px 48px;
+            font-size: 16px;
+            background: var(--shopify-green);
+            color: white;
+        }
+
+        .analyze-btn:hover:not(:disabled) {
+            background: var(--shopify-dark-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(94, 142, 62, 0.3);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--shopify-teal) 0%, var(--shopify-dark-teal) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.error {
+            background: linear-gradient(135deg, var(--shopify-red) 0%, #B72308 100%);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, var(--shopify-yellow) 0%, #E8A800 100%);
+            color: var(--shopify-text);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, var(--shopify-green) 0%, var(--shopify-dark-green) 100%);
+        }
+
+        .stat-card h3 {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .stat-card .value {
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .data-table thead {
+            background: #F6F6F7;
+        }
+
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--shopify-text);
+            border-bottom: 2px solid var(--shopify-border);
+        }
+
+        .data-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--shopify-border);
+            font-size: 14px;
+        }
+
+        .data-table tbody tr:hover {
+            background: #FAFBFB;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table code {
+            background: #F1F2F4;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--shopify-teal);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.success {
+            background: #D1F7C4;
+            color: #007F5F;
+        }
+
+        .status-badge.error {
+            background: #FFE0DC;
+            color: var(--shopify-red);
+        }
+
+        .status-badge.warning {
+            background: #FFF4D3;
+            color: #916A00;
+        }
+
+        .issue-section {
+            margin-top: 24px;
+        }
+
+        .issue-item {
+            background: white;
+            border-left: 4px solid var(--shopify-red);
+            padding: 16px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .issue-item.warning {
+            border-left-color: var(--shopify-yellow);
+        }
+
+        .issue-item.info {
+            border-left-color: var(--shopify-blue);
+        }
+
+        .issue-item.success {
+            border-left-color: var(--shopify-green);
+        }
+
+        .issue-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .results {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+        }
+
+        .results.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid var(--shopify-border);
+            border-top: 3px solid var(--shopify-teal);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .diff-cell {
+            font-weight: 600;
+        }
+
+        .diff-cell.positive {
+            color: var(--shopify-green);
+        }
+
+        .diff-cell.negative {
+            color: var(--shopify-red);
+        }
+
+        .tab-container {
+            border-bottom: 2px solid var(--shopify-border);
+            margin-bottom: 24px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--shopify-text-subdued);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--shopify-text);
+        }
+
+        .tab-btn.active {
+            color: var(--shopify-teal);
+            border-bottom-color: var(--shopify-teal);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-header">
+        <div class="container">
+            <div class="app-logo">🛍️</div>
+            <div>
+                <h1>Shopify Product Data Tester</h1>
+                <p>Công cụ kiểm tra và so sánh dữ liệu sản phẩm Shopify</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Upload Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📁 Tải lên dữ liệu</h2>
+            </div>
+
+            <div class="upload-grid">
+                <div class="file-upload-box" id="originalBox">
+                    <div class="upload-icon">📊</div>
+                    <h3>File dữ liệu gốc</h3>
+                    <p>OriginalProductData.xlsx</p>
+                    <label for="originalFile" class="btn btn-primary">Chọn file</label>
+                    <input type="file" id="originalFile" accept=".xlsx,.xls,.csv">
+                    <div class="file-name" id="originalFileName">Chưa chọn file</div>
+                </div>
+
+                <div class="file-upload-box" id="newBox">
+                    <div class="upload-icon">📈</div>
+                    <h3>File dữ liệu mới</h3>
+                    <p>NewProductData.xlsx</p>
+                    <label for="newFile" class="btn btn-primary">Chọn file</label>
+                    <input type="file" id="newFile" accept=".xlsx,.xls,.csv">
+                    <div class="file-name" id="newFileName">Chưa chọn file</div>
+                </div>
+            </div>
+
+            <div class="analyze-section">
+                <button class="btn analyze-btn" id="analyzeBtn" disabled>
+                    🔍 Phân tích dữ liệu
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Đang phân tích dữ liệu...</p>
+        </div>
+
+        <!-- Results -->
+        <div class="results" id="results">
+            <!-- Statistics -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📊 Tổng quan</h2>
+                </div>
+                <div class="stat-grid" id="statGrid"></div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="card">
+                <div class="tab-container">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" data-tab="comparison">So sánh tổng quan</button>
+                        <button class="tab-btn" data-tab="missing">Products thiếu</button>
+                        <button class="tab-btn" data-tab="variants">Variants không khớp</button>
+                        <button class="tab-btn" data-tab="new">Products mới</button>
+                        <button class="tab-btn" data-tab="columns">Cột dữ liệu</button>
+                    </div>
+                </div>
+
+                <!-- Tab: Comparison -->
+                <div class="tab-content active" id="tab-comparison">
+                    <table class="data-table" id="comparisonTable"></table>
+                </div>
+
+                <!-- Tab: Missing Products -->
+                <div class="tab-content" id="tab-missing">
+                    <div id="missingProductsContent"></div>
+                </div>
+
+                <!-- Tab: Variant Mismatches -->
+                <div class="tab-content" id="tab-variants">
+                    <div id="variantMismatchesContent"></div>
+                </div>
+
+                <!-- Tab: New Products -->
+                <div class="tab-content" id="tab-new">
+                    <div id="newProductsContent"></div>
+                </div>
+
+                <!-- Tab: Columns -->
+                <div class="tab-content" id="tab-columns">
+                    <div id="columnsContent"></div>
+                </div>
+            </div>
+
+            <!-- Issues Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>⚠️ Vấn đề phát hiện</h2>
+                </div>
+                <div class="issue-section" id="issueSection"></div>
+
+                <div class="export-buttons">
+                    <button class="btn btn-success" id="exportMarkdown">💾 Tải báo cáo Markdown</button>
+                    <button class="btn btn-success" id="exportCSV">📊 Tải báo cáo CSV</button>
+                    <button class="btn btn-success" id="exportJSON">📋 Tải báo cáo JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let originalData = null;
+        let newData = null;
+        let analysisResult = null;
+
+        // Event Listeners
+        document.getElementById('originalFile').addEventListener('change', function (e) {
+            handleFile(e.target.files[0], 'original');
+        });
+
+        document.getElementById('newFile').addEventListener('change', function (e) {
+            handleFile(e.target.files[0], 'new');
+        });
+
+        document.getElementById('analyzeBtn').addEventListener('click', analyzeData);
+
+        document.getElementById('exportMarkdown').addEventListener('click', () => exportReport('markdown'));
+        document.getElementById('exportCSV').addEventListener('click', () => exportReport('csv'));
+        document.getElementById('exportJSON').addEventListener('click', () => exportReport('json'));
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabName = btn.dataset.tab;
+                switchTab(tabName);
+            });
+        });
+
+        function handleFile(file, type) {
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+                if (type === 'original') {
+                    originalData = jsonData;
+                    document.getElementById('originalFileName').textContent = file.name;
+                    document.getElementById('originalFileName').classList.add('loaded');
+                    document.getElementById('originalBox').classList.add('active');
+                } else {
+                    newData = jsonData;
+                    document.getElementById('newFileName').textContent = file.name;
+                    document.getElementById('newFileName').classList.add('loaded');
+                    document.getElementById('newBox').classList.add('active');
+                }
+
+                if (originalData && newData) {
+                    document.getElementById('analyzeBtn').disabled = false;
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function analyzeData() {
+            if (!originalData || !newData) return;
+
+            document.getElementById('loading').classList.add('show');
+
+            setTimeout(() => {
+                const result = performAnalysis();
+                analysisResult = result;
+                displayResults(result);
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('results').classList.add('show');
+
+                // Scroll to results
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            }, 500);
+        }
+
+        function performAnalysis() {
+            const result = {
+                original: analyzeSheet(originalData, 'Original'),
+                new: analyzeSheet(newData, 'New'),
+                comparison: {},
+                issues: [],
+                missingProducts: [],
+                extraProducts: [],
+                variantMismatches: [],
+                missingColumns: [],
+                extraColumns: []
+            };
+
+            // Basic comparison
+            result.comparison.rowDiff = result.original.totalRows - result.new.totalRows;
+            result.comparison.colDiff = result.original.totalCols - result.new.totalCols;
+            result.comparison.productDiff = result.original.uniqueProducts - result.new.uniqueProducts;
+
+            // Detailed product analysis
+            const originalHeaders = originalData[0] || [];
+            const newHeaders = newData[0] || [];
+
+            const handleIndex = findColumnIndex(originalHeaders, 'handle');
+            const titleIndex = findColumnIndex(originalHeaders, 'title');
+            const vendorIndex = findColumnIndex(originalHeaders, 'vendor');
+
+            const newHandleIndex = findColumnIndex(newHeaders, 'handle');
+            const newTitleIndex = findColumnIndex(newHeaders, 'title');
+
+            // Build product maps
+            const originalProducts = buildProductMap(originalData.slice(1), handleIndex, titleIndex, vendorIndex);
+            const newProducts = buildProductMap(newData.slice(1), newHandleIndex, newTitleIndex, -1);
+
+            // Find missing products
+            Object.keys(originalProducts).forEach(handle => {
+                if (!newProducts[handle]) {
+                    result.missingProducts.push({
+                        handle: handle,
+                        title: originalProducts[handle].title,
+                        vendor: originalProducts[handle].vendor,
+                        variantCount: originalProducts[handle].variants.length
+                    });
+                }
+            });
+
+            // Find extra products
+            Object.keys(newProducts).forEach(handle => {
+                if (!originalProducts[handle]) {
+                    result.extraProducts.push({
+                        handle: handle,
+                        title: newProducts[handle].title,
+                        variantCount: newProducts[handle].variants.length
+                    });
+                }
+            });
+
+            // Find variant mismatches
+            Object.keys(originalProducts).forEach(handle => {
+                if (newProducts[handle]) {
+                    const origCount = originalProducts[handle].variants.length;
+                    const newCount = newProducts[handle].variants.length;
+
+                    if (origCount !== newCount) {
+                        result.variantMismatches.push({
+                            handle: handle,
+                            title: originalProducts[handle].title,
+                            vendor: originalProducts[handle].vendor,
+                            originalVariants: origCount,
+                            newVariants: newCount,
+                            difference: origCount - newCount
+                        });
+                    }
+                }
+            });
+
+            // Column comparison
+            const originalCols = new Set(result.original.columns);
+            const newCols = new Set(result.new.columns);
+
+            result.missingColumns = [...originalCols].filter(col => !newCols.has(col));
+            result.extraColumns = [...newCols].filter(col => !originalCols.has(col));
+
+            // Generate issues
+            generateIssues(result);
+
+            return result;
+        }
+
+        function analyzeSheet(data, name) {
+            const headers = data[0] || [];
+            const rows = data.slice(1);
+
+            const handleIndex = findColumnIndex(headers, 'handle');
+
+            let uniqueProducts = 0;
+            if (handleIndex !== -1) {
+                const handles = new Set(rows.map(row => row[handleIndex]).filter(h => h));
+                uniqueProducts = handles.size;
+            }
+
+            return {
+                name,
+                totalRows: rows.length,
+                totalCols: headers.length,
+                columns: headers,
+                uniqueProducts,
+                data: rows
+            };
+        }
+
+        function findColumnIndex(headers, keyword) {
+            return headers.findIndex(h =>
+                h && h.toString().toLowerCase().includes(keyword)
+            );
+        }
+
+        function buildProductMap(rows, handleIndex, titleIndex, vendorIndex) {
+            const products = {};
+
+            if (handleIndex !== -1) {
+                rows.forEach(row => {
+                    const handle = row[handleIndex];
+                    if (handle) {
+                        if (!products[handle]) {
+                            products[handle] = {
+                                handle: handle,
+                                title: titleIndex !== -1 ? row[titleIndex] : 'N/A',
+                                vendor: vendorIndex !== -1 ? row[vendorIndex] : 'N/A',
+                                variants: []
+                            };
+                        }
+                        products[handle].variants.push(row);
+                    }
+                });
+            }
+
+            return products;
+        }
+
+        function generateIssues(result) {
+            if (result.missingProducts.length > 0) {
+                result.issues.push({
+                    type: 'error',
+                    icon: '❌',
+                    message: `${result.missingProducts.length} products BỊ THIẾU trong NewProductData`
+                });
+            }
+
+            if (result.variantMismatches.length > 0) {
+                result.issues.push({
+                    type: 'warning',
+                    icon: '⚠️',
+                    message: `${result.variantMismatches.length} products có SỐ LƯỢNG VARIANTS KHÔNG KHỚP`
+                });
+            }
+
+            if (result.extraProducts.length > 0) {
+                result.issues.push({
+                    type: 'info',
+                    icon: 'ℹ️',
+                    message: `${result.extraProducts.length} products MỚI (không có trong Original)`
+                });
+            }
+
+            if (result.missingColumns.length > 0) {
+                result.issues.push({
+                    type: 'error',
+                    icon: '📋',
+                    message: `Thiếu ${result.missingColumns.length} cột quan trọng`
+                });
+            }
+
+            if (result.extraColumns.length > 0) {
+                result.issues.push({
+                    type: 'info',
+                    icon: '➕',
+                    message: `Thêm ${result.extraColumns.length} cột mới`
+                });
+            }
+
+            if (result.issues.length === 0) {
+                result.issues.push({
+                    type: 'success',
+                    icon: '✅',
+                    message: 'Dữ liệu đã được import hoàn chỉnh'
+                });
+            }
+        }
+
+        function displayResults(result) {
+            // Display statistics
+            displayStatistics(result);
+
+            // Display comparison table
+            displayComparisonTable(result);
+
+            // Display missing products
+            displayMissingProducts(result);
+
+            // Display variant mismatches
+            displayVariantMismatches(result);
+
+            // Display new products
+            displayNewProducts(result);
+
+            // Display column comparison
+            displayColumnComparison(result);
+
+            // Display issues
+            displayIssues(result);
+        }
+
+        function displayStatistics(result) {
+            const statGrid = document.getElementById('statGrid');
+
+            const stats = [
+                {
+                    title: 'Original - Dòng dữ liệu',
+                    value: result.original.totalRows,
+                    class: ''
+                },
+                {
+                    title: 'New - Dòng dữ liệu',
+                    value: result.new.totalRows,
+                    class: ''
+                },
+                {
+                    title: 'Original - Products',
+                    value: result.original.uniqueProducts,
+                    class: ''
+                },
+                {
+                    title: 'New - Products',
+                    value: result.new.uniqueProducts,
+                    class: ''
+                },
+                {
+                    title: 'Products BỊ THIẾU',
+                    value: result.missingProducts.length,
+                    class: result.missingProducts.length > 0 ? 'error' : 'success'
+                },
+                {
+                    title: 'Variants KHÔNG KHỚP',
+                    value: result.variantMismatches.length,
+                    class: result.variantMismatches.length > 0 ? 'warning' : 'success'
+                }
+            ];
+
+            statGrid.innerHTML = stats.map(stat => `
+                <div class="stat-card ${stat.class}">
+                    <h3>${stat.title}</h3>
+                    <div class="value">${stat.value}</div>
+                </div>
+            `).join('');
+        }
+
+        function displayComparisonTable(result) {
+            const table = document.getElementById('comparisonTable');
+
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Tiêu chí</th>
+                        <th>Original</th>
+                        <th>New</th>
+                        <th>Chênh lệch</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Tổng số dòng (Variants)</strong></td>
+                        <td>${result.original.totalRows}</td>
+                        <td>${result.new.totalRows}</td>
+                        <td class="diff-cell ${result.comparison.rowDiff > 0 ? 'negative' : result.comparison.rowDiff < 0 ? 'positive' : ''}">${result.comparison.rowDiff >= 0 ? '+' : ''}${result.comparison.rowDiff}</td>
+                        <td><span class="status-badge ${result.comparison.rowDiff === 0 ? 'success' : 'error'}">${result.comparison.rowDiff === 0 ? '✓ Khớp' : '✗ Không khớp'}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Số lượng Products</strong></td>
+                        <td>${result.original.uniqueProducts}</td>
+                        <td>${result.new.uniqueProducts}</td>
+                        <td class="diff-cell ${result.comparison.productDiff > 0 ? 'negative' : result.comparison.productDiff < 0 ? 'positive' : ''}">${result.comparison.productDiff >= 0 ? '+' : ''}${result.comparison.productDiff}</td>
+                        <td><span class="status-badge ${result.comparison.productDiff === 0 ? 'success' : 'error'}">${result.comparison.productDiff === 0 ? '✓ Khớp' : '✗ Không khớp'}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Số lượng cột</strong></td>
+                        <td>${result.original.totalCols}</td>
+                        <td>${result.new.totalCols}</td>
+                        <td class="diff-cell">${result.comparison.colDiff >= 0 ? '+' : ''}${result.comparison.colDiff}</td>
+                        <td><span class="status-badge ${result.comparison.colDiff === 0 ? 'success' : 'warning'}">${result.comparison.colDiff === 0 ? '✓ Khớp' : '⚠ Khác biệt'}</span></td>
+                    </tr>
+                </tbody>
+            `;
+        }
+
+        function displayMissingProducts(result) {
+            const container = document.getElementById('missingProductsContent');
+
+            if (result.missingProducts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--shopify-text-subdued);">✅ Không có products bị thiếu</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <p style="margin-bottom: 16px; color: var(--shopify-text-subdued);">Tìm thấy ${result.missingProducts.length} products bị thiếu trong NewProductData:</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Handle</th>
+                            <th>Title</th>
+                            <th>Vendor</th>
+                            <th>Số Variants</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${result.missingProducts.map((p, i) => `
+                            <tr>
+                                <td>${i + 1}</td>
+                                <td><code>${p.handle}</code></td>
+                                <td>${p.title}</td>
+                                <td>${p.vendor}</td>
+                                <td>${p.variantCount}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function displayVariantMismatches(result) {
+            const container = document.getElementById('variantMismatchesContent');
+
+            if (result.variantMismatches.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--shopify-text-subdued);">✅ Tất cả products có số lượng variants khớp</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <p style="margin-bottom: 16px; color: var(--shopify-text-subdued);">Tìm thấy ${result.variantMismatches.length} products có số lượng variants không khớp:</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Handle</th>
+                            <th>Title</th>
+                            <th>Vendor</th>
+                            <th>Original</th>
+                            <th>New</th>
+                            <th>Chênh lệch</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${result.variantMismatches.map((p, i) => `
+                            <tr>
+                                <td>${i + 1}</td>
+                                <td><code>${p.handle}</code></td>
+                                <td>${p.title}</td>
+                                <td>${p.vendor}</td>
+                                <td>${p.originalVariants}</td>
+                                <td>${p.newVariants}</td>
+                                <td class="diff-cell ${p.difference > 0 ? 'negative' : 'positive'}">${p.difference > 0 ? '-' : '+'}${Math.abs(p.difference)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function displayNewProducts(result) {
+            const container = document.getElementById('newProductsContent');
+
+            if (result.extraProducts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--shopify-text-subdued);">ℹ️ Không có products mới</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <p style="margin-bottom: 16px; color: var(--shopify-text-subdued);">Tìm thấy ${result.extraProducts.length} products mới (không có trong Original):</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Handle</th>
+                            <th>Title</th>
+                            <th>Số Variants</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${result.extraProducts.map((p, i) => `
+                            <tr>
+                                <td>${i + 1}</td>
+                                <td><code>${p.handle}</code></td>
+                                <td>${p.title}</td>
+                                <td>${p.variantCount}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function displayColumnComparison(result) {
+            const container = document.getElementById('columnsContent');
+
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                    <div>
+                        <h3 style="margin-bottom: 16px; color: var(--shopify-text);">📊 Cột trong Original (${result.original.totalCols})</h3>
+                        <div style="background: #FAFBFB; padding: 16px; border-radius: 8px; max-height: 400px; overflow-y: auto;">
+                            ${result.original.columns.map((col, i) => `
+                                <div style="padding: 8px; margin: 4px 0; background: white; border-radius: 4px; ${result.missingColumns.includes(col) ? 'border-left: 3px solid var(--shopify-red);' : ''}">
+                                    ${i + 1}. ${col} ${result.missingColumns.includes(col) ? '<span style="color: var(--shopify-red); font-weight: 600;">⚠️ Thiếu</span>' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 16px; color: var(--shopify-text);">📈 Cột trong New (${result.new.totalCols})</h3>
+                        <div style="background: #FAFBFB; padding: 16px; border-radius: 8px; max-height: 400px; overflow-y: auto;">
+                            ${result.new.columns.map((col, i) => `
+                                <div style="padding: 8px; margin: 4px 0; background: white; border-radius: 4px; ${result.extraColumns.includes(col) ? 'border-left: 3px solid var(--shopify-blue);' : ''}">
+                                    ${i + 1}. ${col} ${result.extraColumns.includes(col) ? '<span style="color: var(--shopify-blue); font-weight: 600;">➕ Mới</span>' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                
+                ${result.missingColumns.length > 0 ? `
+                    <div style="margin-top: 24px; padding: 16px; background: #FFE0DC; border-radius: 8px; border-left: 4px solid var(--shopify-red);">
+                        <strong>⚠️ ${result.missingColumns.length} cột bị thiếu:</strong> ${result.missingColumns.slice(0, 5).join(', ')}${result.missingColumns.length > 5 ? '...' : ''}
+                    </div>
+                ` : ''}
+                
+                ${result.extraColumns.length > 0 ? `
+                    <div style="margin-top: 16px; padding: 16px; background: #E3F2FF; border-radius: 8px; border-left: 4px solid var(--shopify-blue);">
+                        <strong>ℹ️ ${result.extraColumns.length} cột mới:</strong> ${result.extraColumns.slice(0, 5).join(', ')}${result.extraColumns.length > 5 ? '...' : ''}
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function displayIssues(result) {
+            const container = document.getElementById('issueSection');
+
+            container.innerHTML = result.issues.map(issue => `
+                <div class="issue-item ${issue.type}">
+                    <div class="issue-title">
+                        <span>${issue.icon}</span>
+                        <span>${issue.message}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchTab(tabName) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        function exportReport(format) {
+            if (!analysisResult) return;
+
+            if (format === 'markdown') {
+                exportMarkdown();
+            } else if (format === 'csv') {
+                exportCSV();
+            } else if (format === 'json') {
+                exportJSON();
+            }
+        }
+
+        function exportMarkdown() {
+            const now = new Date().toISOString().split('T')[0];
+
+            let report = `# BÁO CÁO PHÂN TÍCH DỮ LIỆU SHOPIFY PRODUCTS\n\n`;
+            report += `**Ngày tạo:** ${now}\n`;
+            report += `**Công cụ:** Shopify Product Data Tester\n\n`;
+            report += `---\n\n`;
+
+            report += `## 📊 TỔNG QUAN\n\n`;
+            report += `### Original Data\n`;
+            report += `- Tổng số dòng: ${analysisResult.original.totalRows}\n`;
+            report += `- Số lượng products: ${analysisResult.original.uniqueProducts}\n`;
+            report += `- Số lượng cột: ${analysisResult.original.totalCols}\n\n`;
+
+            report += `### New Data\n`;
+            report += `- Tổng số dòng: ${analysisResult.new.totalRows}\n`;
+            report += `- Số lượng products: ${analysisResult.new.uniqueProducts}\n`;
+            report += `- Số lượng cột: ${analysisResult.new.totalCols}\n\n`;
+
+            report += `---\n\n`;
+            report += `## ⚠️ VẤN ĐỀ PHÁT HIỆN\n\n`;
+            analysisResult.issues.forEach((issue, i) => {
+                report += `${i + 1}. **${issue.icon} ${issue.message}**\n`;
+            });
+
+            report += `\n---\n\n`;
+
+            if (analysisResult.missingProducts.length > 0) {
+                report += `## ❌ PRODUCTS BỊ THIẾU (${analysisResult.missingProducts.length})\n\n`;
+                report += `| STT | Handle | Title | Vendor | Variants |\n`;
+                report += `|-----|--------|-------|--------|----------|\n`;
+                analysisResult.missingProducts.forEach((p, i) => {
+                    report += `| ${i + 1} | \`${p.handle}\` | ${p.title} | ${p.vendor} | ${p.variantCount} |\n`;
+                });
+                report += `\n`;
+            }
+
+            if (analysisResult.variantMismatches.length > 0) {
+                report += `## ⚠️ PRODUCTS CÓ VARIANTS KHÔNG KHỚP (${analysisResult.variantMismatches.length})\n\n`;
+                report += `| STT | Handle | Title | Vendor | Original | New | Chênh lệch |\n`;
+                report += `|-----|--------|-------|--------|----------|-----|------------|\n`;
+                analysisResult.variantMismatches.forEach((p, i) => {
+                    report += `| ${i + 1} | \`${p.handle}\` | ${p.title} | ${p.vendor} | ${p.originalVariants} | ${p.newVariants} | ${p.difference > 0 ? '-' : '+'}${Math.abs(p.difference)} |\n`;
+                });
+                report += `\n`;
+            }
+
+            downloadFile(report, 'shopify-product-analysis-report.md', 'text/markdown');
+        }
+
+        function exportCSV() {
+            let csv = 'Type,Handle,Title,Vendor,Original Variants,New Variants,Difference\n';
+
+            analysisResult.missingProducts.forEach(p => {
+                csv += `Missing,${p.handle},"${p.title}",${p.vendor},${p.variantCount},0,-${p.variantCount}\n`;
+            });
+
+            analysisResult.variantMismatches.forEach(p => {
+                csv += `Mismatch,${p.handle},"${p.title}",${p.vendor},${p.originalVariants},${p.newVariants},${p.difference}\n`;
+            });
+
+            analysisResult.extraProducts.forEach(p => {
+                csv += `New,${p.handle},"${p.title}",N/A,0,${p.variantCount},+${p.variantCount}\n`;
+            });
+
+            downloadFile(csv, 'shopify-product-issues.csv', 'text/csv');
+        }
+
+        function exportJSON() {
+            const json = JSON.stringify(analysisResult, null, 2);
+            downloadFile(json, 'shopify-product-analysis.json', 'application/json');
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+
+</html>
